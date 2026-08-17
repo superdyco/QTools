@@ -162,7 +162,7 @@ export function CompressTool() {
           icon="⤓"
           title="把圖片拖進來"
           hint="或點擊選擇檔案 · 全程在瀏覽器處理，不會上傳"
-          onFile={(file) => void accept(file)}
+          onFiles={(files) => void accept(files[0])}
           onReject={() => toast("請放入圖片檔案")}
         />
         {errorBox}

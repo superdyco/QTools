@@ -7,6 +7,8 @@ import { getAvailableTools, getToolBySlug } from "@/config/tools";
 import { CompressTool } from "@/features/compress/CompressTool";
 import { JsonTool } from "@/features/json/JsonTool";
 import { QrTool } from "@/features/qr/QrTool";
+import { ShortUrlTool } from "@/features/shorturl/ShortUrlTool";
+import { UploadTool } from "@/features/upload/UploadTool";
 
 interface ToolPageProps {
   params: Promise<{ slug: string }>;
@@ -17,12 +19,14 @@ interface ToolPageProps {
  *
  * A slug missing from this map still gets a page — it renders the
  * "coming soon" body — so the registry and the built tools can advance
- * independently. `shorturl` and `upload` wait on the API work.
+ * independently.
  */
 const TOOL_BODIES: Record<string, () => ReactNode> = {
   json: JsonTool,
   qr: QrTool,
   compress: CompressTool,
+  shorturl: ShortUrlTool,
+  upload: UploadTool,
 };
 
 /** Only shipped tools get a route; planned ones are grid entries, not pages. */

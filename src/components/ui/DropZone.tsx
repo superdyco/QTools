@@ -4,35 +4,38 @@ import { useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import { cn } from "@/lib/cn";
 
 /**
- * Real file intake: click, drag-and-drop, or paste.
+ * Real file intake: click, drag-and-drop, or a multi-select picker.
  *
- * The prototype's drop zones were buttons that flipped a boolean — there was
- * no file input and no drop handler anywhere in it.
+ * The prototype's drop zones were buttons that flipped a boolean — it had no
+ * file input and no drop handler anywhere.
  */
 export function DropZone({
   icon,
   title,
   hint,
   accept = "image/*",
-  onFile,
+  multiple = false,
+  onFiles,
   onReject,
 }: {
   icon: string;
   title: string;
   hint: string;
   accept?: string;
-  onFile: (file: File) => void;
+  multiple?: boolean;
+  onFiles: (files: File[]) => void;
+  /** Called when the user dropped something, but nothing usable. */
   onReject?: () => void;
 }) {
   const [draggingOver, setDraggingOver] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  function take(files: FileList | null) {
-    const file = Array.from(files ?? []).find((candidate) =>
-      candidate.type.startsWith("image/"),
+  function take(list: FileList | null) {
+    const files = Array.from(list ?? []).filter((file) =>
+      file.type.startsWith("image/"),
     );
-    if (file) onFile(file);
-    else if (files?.length) onReject?.();
+    if (files.length) onFiles(multiple ? files : files.slice(0, 1));
+    else if (list?.length) onReject?.();
   }
 
   function onDrop(event: DragEvent<HTMLDivElement>) {
@@ -76,6 +79,7 @@ export function DropZone({
         ref={inputRef}
         type="file"
         accept={accept}
+        multiple={multiple}
         onChange={onInputChange}
         className="hidden"
       />
