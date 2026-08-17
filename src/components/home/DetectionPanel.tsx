@@ -5,6 +5,7 @@ import { useToast } from "@/components/feedback/ToastProvider";
 import { buttonClasses } from "@/components/ui/Button";
 import { getToolBySlug } from "@/config/tools";
 import type { Detection, DetectionAction } from "@/lib/detect";
+import { setPendingFile } from "@/lib/pending-file";
 
 /**
  * One suggested action.
@@ -17,9 +18,12 @@ import type { Detection, DetectionAction } from "@/lib/detect";
 function ActionChip({
   action,
   primary,
+  file,
 }: {
   action: DetectionAction;
   primary: boolean;
+  /** Carried into the destination tool so the user need not re-pick it. */
+  file: File | null;
 }) {
   const { toast } = useToast();
   const tool = getToolBySlug(action.toolSlug);
@@ -30,7 +34,13 @@ function ActionChip({
 
   if (tool?.status === "available") {
     return (
-      <Link href={`/tools/${tool.slug}`} className={className}>
+      <Link
+        href={`/tools/${tool.slug}`}
+        className={className}
+        onClick={() => {
+          if (file) setPendingFile(file);
+        }}
+      >
         {action.label}
       </Link>
     );
@@ -51,7 +61,13 @@ function ActionChip({
  * What we think the pasted content is, plus the tools that apply.
  * Appears directly under the paste box once anything is detected.
  */
-export function DetectionPanel({ detection }: { detection: Detection }) {
+export function DetectionPanel({
+  detection,
+  file = null,
+}: {
+  detection: Detection;
+  file?: File | null;
+}) {
   return (
     <div className="mt-4 animate-[rise_0.18s_ease-out]">
       {/* The prototype does not wrap this row; a long filename would overflow
@@ -71,6 +87,7 @@ export function DetectionPanel({ detection }: { detection: Detection }) {
             key={action.label}
             action={action}
             primary={index === 0}
+            file={file}
           />
         ))}
       </div>

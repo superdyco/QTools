@@ -2,7 +2,7 @@
 
 import { useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import { useToast } from "@/components/feedback/ToastProvider";
-import { detectImage, detectText, type ImageMeta } from "@/lib/detect";
+import { detectImage, detectText } from "@/lib/detect";
 import { cn } from "@/lib/cn";
 import { DetectionPanel } from "./DetectionPanel";
 
@@ -19,7 +19,8 @@ function firstImage(files: FileList | null | undefined): File | null {
  */
 export function SmartPasteBox() {
   const [text, setText] = useState("");
-  const [image, setImage] = useState<ImageMeta | null>(null);
+  // The File, not just its metadata: it rides along to the chosen tool.
+  const [image, setImage] = useState<File | null>(null);
   const [draggingOver, setDraggingOver] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
@@ -27,7 +28,7 @@ export function SmartPasteBox() {
   const detection = image ? detectImage(image) : detectText(text);
 
   function acceptImage(file: File) {
-    setImage({ name: file.name, size: file.size });
+    setImage(file);
     setText("");
   }
 
@@ -106,7 +107,9 @@ export function SmartPasteBox() {
         </div>
       </div>
 
-      {detection ? <DetectionPanel detection={detection} /> : null}
+      {detection ? (
+        <DetectionPanel detection={detection} file={image} />
+      ) : null}
     </section>
   );
 }

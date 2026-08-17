@@ -1,12 +1,29 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
 import { ToolPageLayout } from "@/components/layout/ToolPageLayout";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { getAvailableTools, getToolBySlug } from "@/config/tools";
+import { CompressTool } from "@/features/compress/CompressTool";
+import { JsonTool } from "@/features/json/JsonTool";
+import { QrTool } from "@/features/qr/QrTool";
 
 interface ToolPageProps {
   params: Promise<{ slug: string }>;
 }
+
+/**
+ * Slug to implementation.
+ *
+ * A slug missing from this map still gets a page — it renders the
+ * "coming soon" body — so the registry and the built tools can advance
+ * independently. `shorturl` and `upload` wait on the API work.
+ */
+const TOOL_BODIES: Record<string, () => ReactNode> = {
+  json: JsonTool,
+  qr: QrTool,
+  compress: CompressTool,
+};
 
 /** Only shipped tools get a route; planned ones are grid entries, not pages. */
 export function generateStaticParams() {
@@ -30,15 +47,19 @@ export default async function ToolPage({ params }: ToolPageProps) {
   const tool = getToolBySlug(slug);
   if (!tool || tool.status !== "available") notFound();
 
+  const Body = TOOL_BODIES[tool.slug];
+
   return (
     <ToolPageLayout tool={tool}>
-      {/* PHASE 1 SCOPE — the shared chrome is real, the tool bodies land in
-          Phase 3 (local tools) and Phase 4 (server tools). */}
-      <EmptyState
-        icon={tool.icon}
-        title="功能實作中"
-        hint="這個工具的介面已規劃完成，實作將在後續階段加入。"
-      />
+      {Body ? (
+        <Body />
+      ) : (
+        <EmptyState
+          icon={tool.icon}
+          title="功能實作中"
+          hint="這個工具需要後端支援，將在後續階段加入。"
+        />
+      )}
     </ToolPageLayout>
   );
 }
