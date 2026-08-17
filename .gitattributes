@@ -1,0 +1,10 @@
+# Normalise line endings: LF in the repository and in working copies, so a
+# Linux CI run or a non-Windows contributor never sees a whole-file diff.
+* text=auto eol=lf
+
+# The Claude Design prototype is a generated bundle kept as a reference.
+# Leave its bytes untouched — we never diff it.
+QTools-standalone.html -text
+
+# Generated; collapse it in review by default.
+package-lock.json linguist-generated=true
